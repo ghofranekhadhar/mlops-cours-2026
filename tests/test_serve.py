@@ -72,3 +72,10 @@ def test_modele_versionne_conforme_au_contrat(contract):
     session = ort.InferenceSession(str(folder / "model.onnx"), providers=["CPUExecutionProvider"])
     assert sorted(i.name for i in session.get_inputs()) == sorted(contract.features)
     assert "probabilities" in [o.name for o in session.get_outputs()]
+
+
+def test_seuil_versionne_coherent_avec_les_couts(contract):
+    """Un faux négatif coûte plus cher qu'un faux positif : le seuil servi reste borné."""
+    path = ROOT / "packaging" / "model" / "metadata.json"
+    threshold = json.loads(path.read_text())["threshold"]
+    assert contract.cost_threshold() - 1e-3 <= threshold <= 0.5, f"seuil suspect : {threshold}"
